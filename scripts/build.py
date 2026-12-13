@@ -30,8 +30,24 @@ for _k, _u in FONT_URLS.items():
     FONT_SRC[_k] = _p
 FAMILY = {"serif": "IS", "black": "AB", "mono": "JM"}
 
-PAPER, INK, SIGNAL, MUTE, RULE, GRID = "#F1EEE6", "#111111", "#FF4F00", "#8A857B", "#CFC9BC", "#E5E0D5"
-SHADES = [SIGNAL, INK, "#45423D", "#77736B", "#A39E93", "#C9C3B6"]
+# Two complete themes. The README serves one or the other with <picture> + prefers-color-scheme,
+# so dark-mode visitors get a page that melts into GitHub's own canvas instead of a glaring slab.
+THEMES = {
+    "light": dict(PAPER="#F1EEE6", INK="#111111", SIGNAL="#FF4F00", MUTE="#8A857B", RULE="#CFC9BC", GRID="#E5E0D5",
+                  BAND_BG="#111111", BAND_FG="#F1EEE6", BAND_SEP="#FF4F00", RAISED="#111111", RAISED_FG="#F1EEE6",
+                  SHADES=["#FF4F00", "#111111", "#45423D", "#77736B", "#A39E93", "#C9C3B6"]),
+    "dark": dict(PAPER="#0D1117", INK="#ECE7DC", SIGNAL="#FF5A1F", MUTE="#8C877D", RULE="#2A3038", GRID="#141A22",
+                 BAND_BG="#FF5A1F", BAND_FG="#0D1117", BAND_SEP="#0D1117", RAISED="#161B22", RAISED_FG="#ECE7DC",
+                 SHADES=["#FF5A1F", "#ECE7DC", "#B9B3A7", "#8C877D", "#5F5B54", "#3B3934"]),
+}
+
+
+def use_theme(name):
+    globals().update(THEMES[name])
+    globals()["OUT"] = os.path.join("dist", name)
+
+
+use_theme("light")
 
 
 def esc(s):
@@ -73,7 +89,8 @@ def grid(w, h, cols=12, margin=40):
     return "".join(f'<line x1="{margin + i*step:.1f}" y1="0" x2="{margin + i*step:.1f}" y2="{h}" stroke="{GRID}" stroke-width="1"/>' for i in range(cols + 1))
 
 
-def label(x, y, num, name, color=INK):
+def label(x, y, num, name, color=None):
+    color = color or INK
     return (f'<text x="{x}" y="{y}" class="mono" font-size="12" letter-spacing="2" fill="{color}">'
             f'<tspan class="mono" fill="{SIGNAL}">{num}</tspan>  —  {esc(name)}</text>')
 
@@ -116,7 +133,6 @@ def has_glyph(key, ch):
     measure(key, "a", 10)
     return ord(ch) in _FONTS[key].getBestCmap()
 
-OUT = "dist"
 
 
 W = 1000
@@ -165,12 +181,12 @@ def header():
     size = 24
     spans, x = [], 0
     for it in items:
-        spans.append((it.upper(), PAPER)); spans.append(("  *  ", SIGNAL))
+        spans.append((it.upper(), BAND_FG)); spans.append(("  *  ", BAND_SEP))
     one = "".join(s for s, _ in spans)
     copy_w = measure("black", one, size)
     tsp = "".join(f'<tspan class="black" fill="{c}">{esc(s)}</tspan>' for s, c in spans)
     by = H - 72
-    body.append(f'<rect x="0" y="{by}" width="{W}" height="72" fill="{INK}"/>')
+    body.append(f'<rect x="0" y="{by}" width="{W}" height="72" fill="{BAND_BG}"/>')
     body.append(f'<g class="tick"><text x="0" y="{by+45}" class="black" font-size="{size}" xml:space="preserve">{tsp}</text>'
                 f'<text x="{copy_w:.1f}" y="{by+45}" class="black" font-size="{size}" xml:space="preserve">{tsp}</text>'
                 f'<text x="{2*copy_w:.1f}" y="{by+45}" class="black" font-size="{size}" xml:space="preserve">{tsp}</text></g>')
@@ -265,7 +281,7 @@ def contact_label():
 
 def link(fname, word, caption, invert=False):
     Wl, H = 490, 150
-    bg, fg = (INK, PAPER) if invert else (PAPER, INK)
+    bg, fg = (RAISED, RAISED_FG) if invert else (PAPER, INK)
     b = [f'<rect width="{Wl}" height="{H}" fill="{bg}"/>',
          f'<rect x="0.75" y="0.75" width="{Wl-1.5}" height="{H-1.5}" fill="none" stroke="{INK}" stroke-width="1.5"/>']
     b.append(f'<text x="28" y="38" class="mono" font-size="11" letter-spacing="2" fill="{SIGNAL}">{esc(caption)}</text>')
@@ -278,10 +294,10 @@ def link(fname, word, caption, invert=False):
 # ───────────────────────── COLOPHON ─────────────────────────
 def colophon():
     H = 170
-    b = [f'<rect width="{W}" height="{H}" fill="{INK}"/>']
+    b = [f'<rect width="{W}" height="{H}" fill="{RAISED}"/>']
     b.append(f'<text x="40" y="48" class="mono" font-size="11" letter-spacing="2" fill="{MUTE}"><tspan class="mono" fill="{SIGNAL}">06</tspan>  —  COLOPHON</text>')
-    b.append(f'<text x="40" y="112" class="serif" font-size="56" fill="{PAPER}">Thanks for reading<tspan class="serif" fill="{SIGNAL}">.</tspan></text>')
-    b.append(f'<text x="960" y="96" text-anchor="end" class="mono" font-size="11" letter-spacing="1.5" fill="{PAPER}">SET IN INSTRUMENT SERIF, ARCHIVO &amp; JETBRAINS MONO.</text>')
+    b.append(f'<text x="40" y="112" class="serif" font-size="56" fill="{RAISED_FG}">Thanks for reading<tspan class="serif" fill="{SIGNAL}">.</tspan></text>')
+    b.append(f'<text x="960" y="96" text-anchor="end" class="mono" font-size="11" letter-spacing="1.5" fill="{RAISED_FG}">SET IN INSTRUMENT SERIF, ARCHIVO &amp; JETBRAINS MONO.</text>')
     b.append(f'<text x="960" y="116" text-anchor="end" class="mono" font-size="11" letter-spacing="1.5" fill="{MUTE}">EVERY GRAPHIC HERE IS HAND-WRITTEN SVG. NO TEMPLATES.</text>')
     b.append(f'<rect x="948" y="136" width="12" height="12" fill="{SIGNAL}"><animate attributeName="opacity" values="1;0;1" dur="1.2s" calcMode="discrete" repeatCount="indefinite"/></rect>')
     save(f"{OUT}/colophon.svg", svg(W, H, "".join(b)))
@@ -453,9 +469,11 @@ def render(login, total, days, langs):
 
 def main():
     login = sys.argv[1] if len(sys.argv) > 1 else "Vortex-Xx"
-    build_static()
     total, days, langs = fake() if "--fake" in sys.argv else fetch(login)
-    save("pulse.svg", render(login, total, days, langs))
+    for theme in THEMES:
+        use_theme(theme)
+        build_static()
+        save("pulse.svg", render(login, total, days, langs))
     print(f"pulse: {total} contributions, {len(langs)} languages")
 
 
