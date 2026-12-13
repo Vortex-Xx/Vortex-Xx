@@ -16,6 +16,8 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Vortex-Xx/Vortex-Xx/output/dark/pulse.svg" /><img src="https://raw.githubusercontent.com/Vortex-Xx/Vortex-Xx/output/light/pulse.svg" width="100%" alt="Pulse: contributions, streaks and languages, redrawn daily" /></picture></p>
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Vortex-Xx/Vortex-Xx/output/dark/seismo.svg" /><img src="https://raw.githubusercontent.com/Vortex-Xx/Vortex-Xx/output/light/seismo.svg" width="100%" alt="Seismograph: twelve months of contributions as stacked ridgelines, one line per month" /></picture></p>
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Vortex-Xx/Vortex-Xx/output/dark/contact.svg" /><img src="https://raw.githubusercontent.com/Vortex-Xx/Vortex-Xx/output/light/contact.svg" width="100%" alt="Contact" /></picture></p>
 
 <p align="center">
