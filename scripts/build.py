@@ -528,10 +528,13 @@ def seismograph(days):
         py = base - amp
         tx = px + 46 if px < 760 else px - 46
         anchor = "start" if px < 760 else "end"
+        lw = len(f"PEAK — {pval} ON {dt.date(pk[0], pk[1], pday).strftime('%b %d').upper()}") * 8.4
+        ly = max(py - 34, 100)
         b.append(f'<g class="fade" style="animation-delay:{.25 + len(keys)*.11 + .6:.2f}s">'
                  f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="{SIGNAL}"/>'
-                 f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{tx:.1f}" y2="{py-34:.1f}" stroke="{SIGNAL}" stroke-width="1.2"/>'
-                 f'<text x="{tx + (6 if anchor=="start" else -6):.1f}" y="{py-30:.1f}" text-anchor="{anchor}" class="mono" font-size="10.5" letter-spacing="2" fill="{SIGNAL}">PEAK — {pval} ON {dt.date(pk[0], pk[1], pday).strftime("%b %d").upper()}</text></g>')
+                 f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{tx:.1f}" y2="{ly:.1f}" stroke="{SIGNAL}" stroke-width="1.2"/>'
+                 f'<rect x="{(tx + 2) if anchor=="start" else (tx - 10 - lw):.1f}" y="{ly-11:.1f}" width="{lw + 8:.1f}" height="21" fill="{PAPER}" stroke="{SIGNAL}" stroke-width="1"/>'
+                 f'<text x="{tx + (6 if anchor=="start" else -6):.1f}" y="{ly+4:.1f}" text-anchor="{anchor}" class="mono" font-size="10.5" letter-spacing="2" fill="{SIGNAL}">PEAK — {pval} ON {dt.date(pk[0], pk[1], pday).strftime("%b %d").upper()}</text></g>')
 
     # day ruler
     ry = top + (len(keys) - 1) * gap + 34
