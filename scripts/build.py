@@ -274,7 +274,7 @@ def toolkit():
 def contact_label():
     H = 80
     b = [f'<rect width="{W}" height="{H}" fill="{PAPER}"/>', grid(W, H)]
-    b.append(label(40, 48, "05", "CONTACT"))
+    b.append(label(40, 48, "06", "CONTACT"))
     b.append(f'<rect x="40" y="64" width="920" height="1.5" fill="{INK}" class="draw"/>')
     save(f"{OUT}/contact.svg", svg(W, H, "".join(b), ENTRANCE_CSS))
 
@@ -295,7 +295,7 @@ def link(fname, word, caption, invert=False):
 def colophon():
     H = 170
     b = [f'<rect width="{W}" height="{H}" fill="{RAISED}"/>']
-    b.append(f'<text x="40" y="48" class="mono" font-size="11" letter-spacing="2" fill="{MUTE}"><tspan class="mono" fill="{SIGNAL}">06</tspan>  —  COLOPHON</text>')
+    b.append(f'<text x="40" y="48" class="mono" font-size="11" letter-spacing="2" fill="{MUTE}"><tspan class="mono" fill="{SIGNAL}">07</tspan>  —  COLOPHON</text>')
     b.append(f'<text x="40" y="112" class="serif" font-size="56" fill="{RAISED_FG}">Thanks for reading<tspan class="serif" fill="{SIGNAL}">.</tspan></text>')
     b.append(f'<text x="960" y="96" text-anchor="end" class="mono" font-size="11" letter-spacing="1.5" fill="{RAISED_FG}">SET IN INSTRUMENT SERIF, ARCHIVO &amp; JETBRAINS MONO.</text>')
     b.append(f'<text x="960" y="116" text-anchor="end" class="mono" font-size="11" letter-spacing="1.5" fill="{MUTE}">EVERY GRAPHIC HERE IS HAND-WRITTEN SVG. NO TEMPLATES.</text>')
@@ -467,6 +467,91 @@ def render(login, total, days, langs):
     return svg(W, H, "".join(b), css)
 
 
+def _smooth(pts, floor=None):
+    """Catmull-Rom through the points, as cubic Béziers."""
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for i in range(len(pts) - 1):
+        p0 = pts[max(i - 1, 0)]; p1 = pts[i]; p2 = pts[i + 1]; p3 = pts[min(i + 2, len(pts) - 1)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        if floor is not None:  # never overshoot below the month's baseline
+            c1, c2 = (c1[0], min(c1[1], floor)), (c2[0], min(c2[1], floor))
+        d += f" C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}"
+    return d
+
+
+def seismograph(days):
+    """Twelve months as stacked ridgelines: one line per month, one sample per day."""
+    W, H = 1000, 710
+    months = {}
+    for d, c in days:
+        dd = dt.date.fromisoformat(d)
+        months.setdefault((dd.year, dd.month), {})[dd.day] = c
+    keys = sorted(months)[-12:]
+    mx = max([c for k in keys for c in months[k].values()] + [1])
+    x0, x1 = 150, 940
+    top, gap, amp = 200, 34, 96
+    b = [f'<rect width="{W}" height="{H}" fill="{PAPER}"/>', grid(W, H)]
+    b.append(label(40, 48, "05", "SEISMOGRAPH"))
+    b.append(f'<text x="960" y="48" text-anchor="end" class="mono" font-size="11" letter-spacing="2" fill="{MUTE}">ONE LINE PER MONTH  ·  ONE SAMPLE PER DAY</text>')
+    b.append(f'<rect x="40" y="64" width="920" height="1.5" fill="{INK}" class="draw"/>')
+
+    # peak
+    pk, pday, pval = None, None, 0
+    for k in keys:
+        for day, c in months[k].items():
+            if c > pval:
+                pk, pday, pval = k, day, c
+
+    step = (x1 - x0) / 30
+    for i, k in enumerate(keys):
+        base = top + i * gap
+        vals = months[k]
+        pts = [(x0 - 60, base), (x0 - 20, base)]
+        for day in range(1, 32):
+            c = vals.get(day, 0)
+            pts.append((x0 + (day - 1) * step, base - amp * (c / mx) ** 0.5))
+        pts += [(x1 + 20, base), (x1 + 50, base)]
+        path = _smooth(pts, base)
+        hot = (k == pk)
+        delay = .25 + i * .11
+        b.append(f'<path d="{path} L{x1+50} {base+40} L{x0-60} {base+40} Z" fill="{PAPER}" class="fade" style="animation-delay:{delay:.2f}s"/>')
+        b.append(f'<path d="{path}" fill="none" stroke="{SIGNAL if hot else INK}" stroke-width="{2.2 if hot else 1.5}" stroke-linejoin="round" pathLength="1" class="pen" style="animation-delay:{delay:.2f}s"/>')
+        name = dt.date(k[0], k[1], 1).strftime("%b %y").upper()
+        b.append(f'<text x="40" y="{base+4}" class="mono fade" font-size="10.5" letter-spacing="2" fill="{SIGNAL if hot else MUTE}" style="animation-delay:{delay:.2f}s">{name}</text>')
+
+    # callout on the peak
+    if pk:
+        i = keys.index(pk)
+        base = top + i * gap
+        px = x0 + (pday - 1) * step
+        py = base - amp
+        tx = px + 46 if px < 760 else px - 46
+        anchor = "start" if px < 760 else "end"
+        b.append(f'<g class="fade" style="animation-delay:{.25 + len(keys)*.11 + .6:.2f}s">'
+                 f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="{SIGNAL}"/>'
+                 f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{tx:.1f}" y2="{py-34:.1f}" stroke="{SIGNAL}" stroke-width="1.2"/>'
+                 f'<text x="{tx + (6 if anchor=="start" else -6):.1f}" y="{py-30:.1f}" text-anchor="{anchor}" class="mono" font-size="10.5" letter-spacing="2" fill="{SIGNAL}">PEAK — {pval} ON {dt.date(pk[0], pk[1], pday).strftime("%b %d").upper()}</text></g>')
+
+    # day ruler
+    ry = top + (len(keys) - 1) * gap + 34
+    b.append(f'<rect x="{x0}" y="{ry}" width="{x1-x0}" height="1" fill="{RULE}"/>')
+    for day in (1, 8, 15, 22, 29):
+        x = x0 + (day - 1) * step
+        b.append(f'<rect x="{x:.1f}" y="{ry}" width="1" height="6" fill="{MUTE}"/>'
+                 f'<text x="{x:.1f}" y="{ry+20}" text-anchor="middle" class="mono" font-size="10" letter-spacing="1" fill="{MUTE}">{day:02d}</text>')
+
+    # recording head, sweeping forever
+    b.append(f'<g class="head"><rect x="{x0}" y="{top-amp-6}" width="1.5" height="{ry-top+amp+6}" fill="{SIGNAL}" opacity=".85"/>'
+             f'<path d="M{x0-5} {top-amp-14} L{x0+6.5} {top-amp-14} L{x0+.75} {top-amp-5} Z" fill="{SIGNAL}"/></g>')
+    b.append(f'<text x="40" y="{H-28}" class="serif" font-size="22" fill="{INK}">Fig. 02 — a year of commits, recorded like ground motion.</text>')
+    b.append(f'<text x="960" y="{H-30}" text-anchor="end" class="mono" font-size="10" letter-spacing="2" fill="{MUTE}">AMPLITUDE = SQRT(DAILY CONTRIBUTIONS)</text>')
+    css = ENTRANCE_CSS + (
+        f".pen{{stroke-dasharray:1;stroke-dashoffset:1;animation:pen 1.6s cubic-bezier(.5,0,.2,1) both}}@keyframes pen{{to{{stroke-dashoffset:0}}}}"
+        f".head{{animation:head 7s cubic-bezier(.45,0,.55,1) 2.2s infinite both}}@keyframes head{{0%{{transform:translateX(0);opacity:0}}6%{{opacity:1}}94%{{opacity:1}}100%{{transform:translateX({x1-x0}px);opacity:0}}}}")
+    return svg(W, H, "".join(b), css)
+
+
 def main():
     login = sys.argv[1] if len(sys.argv) > 1 else "Vortex-Xx"
     total, days, langs = fake() if "--fake" in sys.argv else fetch(login)
@@ -474,6 +559,7 @@ def main():
         use_theme(theme)
         build_static()
         save("pulse.svg", render(login, total, days, langs))
+        save("seismo.svg", seismograph(days))
     print(f"pulse: {total} contributions, {len(langs)} languages")
 
 
