@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="26" viewBox="0 0 1000 26">
+<defs>
+<linearGradient id="pulse" x1="0" x2="1"><stop offset="0" stop-color="#ff2bd6" stop-opacity="0"/><stop offset="0.45" stop-color="#ff2bd6"/><stop offset="0.55" stop-color="#00f0ff"/><stop offset="1" stop-color="#00f0ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="base" x1="0" x2="1"><stop offset="0" stop-color="#7a00cc" stop-opacity="0"/><stop offset="0.5" stop-color="#7a00cc"/><stop offset="1" stop-color="#7a00cc" stop-opacity="0"/></linearGradient>
+<filter id="g" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="0" y="12" width="1000" height="2" fill="url(#base)"/>
+<rect y="11" width="260" height="4" rx="2" fill="url(#pulse)" filter="url(#g)"><animate attributeName="x" values="-260;1000" dur="3.2s" repeatCount="indefinite"/></rect>
+<rect y="11" width="160" height="4" rx="2" fill="url(#pulse)" filter="url(#g)" opacity="0.7"><animate attributeName="x" values="1000;-160" dur="4.6s" repeatCount="indefinite"/></rect>
+<g fill="#00f0ff" filter="url(#g)"><rect x="494" y="9" width="8" height="8" transform="rotate(45 498 13)"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/></rect></g>
+</svg>

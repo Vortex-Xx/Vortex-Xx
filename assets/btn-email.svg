@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="64" viewBox="0 0 250 64" font-family="'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'DejaVu Sans Mono','Courier New',monospace">
+<defs><filter id="g" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="chase" x1="0" x2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs>
+<rect x="4" y="4" width="242" height="56" rx="12" fill="#ff2bd6" opacity="0.18" filter="url(#g)"><animate attributeName="opacity" values="0.08;0.4;0.08" dur="2.4s" repeatCount="indefinite"/></rect>
+<rect x="4" y="4" width="242" height="56" rx="12" fill="#07020f" stroke="#ff2bd6" stroke-width="1.5"/>
+<rect x="4" y="4" width="242" height="56" rx="12" fill="none" stroke="url(#chase)" stroke-width="2.5" pathLength="100" stroke-dasharray="14 86" filter="url(#g)"><animate attributeName="stroke-dashoffset" values="0;-100" dur="3s" repeatCount="indefinite"/></rect>
+<g transform="translate(26 18)" fill="#ff2bd6" filter="url(#g)"><rect y="3" width="30" height="22" rx="3" fill="none" stroke="#ff2bd6" stroke-width="2.4"/><polyline points="1,5 15,16 29,5" fill="none" stroke="#ff2bd6" stroke-width="2.4" stroke-linejoin="round"/></g>
+<text x="66" y="39" font-size="17" font-weight="700" letter-spacing="3" fill="#f2fdff">EMAIL ME</text>
+</svg>
