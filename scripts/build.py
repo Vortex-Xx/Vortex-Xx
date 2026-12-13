@@ -177,7 +177,7 @@ def header():
 </g></g>''')
 
     # ticker band
-    items = ["ASP.NET Core", "C#", "React", "TypeScript", "EF Core", "SQL", "Python", "TensorFlow", "Hugging Face", "LangChain", "Tailwind", "Flutter"]
+    items = ["ASP.NET Core", "C#", "React", "TypeScript", "EF Core", "SQL", "Python", "TensorFlow", "Hugging Face", "LangChain", "BERT", "YOLO", "FastAPI", "Tailwind", "Flutter"]
     size = 24
     spans, x = [], 0
     for it in items:
@@ -202,11 +202,11 @@ def header():
 
 # ───────────────────────── ABOUT ─────────────────────────
 def about():
-    H = 360
+    H = 420
     b = [f'<rect width="{W}" height="{H}" fill="{PAPER}"/>', grid(W, H)]
     b.append(label(40, 48, "01", "ABOUT"))
     b.append(f'<rect x="40" y="64" width="920" height="1.5" fill="{INK}" class="draw"/>')
-    facts = [("ROLE", "Full-stack engineer"), ("BASE", "Dhaka, Bangladesh"), ("STUDY", "CSE, AUST — final year"), ("ALIAS", "Vortex-Xx")]
+    facts = [("ROLE", "Full-stack engineer"), ("BASE", "Dhaka, Bangladesh"), ("STUDY", "CSE, AUST — final year"), ("IN THE LAB", "BERT · YOLO · LangChain"), ("ALIAS", "Vortex-Xx")]
     for i, (k, v) in enumerate(facts):
         y = 108 + i * 60
         b.append(f'<rect x="40" y="{y-22}" width="230" height="1" fill="{RULE}" class="draw" style="animation-delay:{.15+i*.08:.2f}s"/>')
@@ -226,9 +226,9 @@ def about():
 
 
 # ───────────────────────── WORK ROWS ─────────────────────────
-def work(fname, num, title, desc, tags, section=False):
+def work(fname, num, title, desc, tags, section=False, footnote=None):
     top = 70 if section else 0
-    H = 250 + top
+    H = 250 + top + (54 if footnote else 0)
     b = [f'<rect width="{W}" height="{H}" fill="{PAPER}"/>', grid(W, H)]
     if section:
         b.append(label(40, 48, "02", "SELECTED WORK"))
@@ -246,6 +246,10 @@ def work(fname, num, title, desc, tags, section=False):
     b.append(f'<text x="960" y="{y+50}" text-anchor="end" class="mono fade" font-size="11" letter-spacing="2" fill="{MUTE}" style="animation-delay:.7s">{esc("  /  ".join(tags))}</text>')
     b.append(f'<text x="960" y="{y+70}" text-anchor="end" class="mono fade" font-size="11" letter-spacing="2" fill="{INK}" style="animation-delay:.75s">VIEW REPOSITORY</text>')
     b.append(f'<g transform="translate(902 {y-62})"><g class="nudge">{arrow(0, 0, 1.4, INK, 5)}</g></g>')
+    if footnote:
+        fy = H - 30
+        b.append(f'<rect x="40" y="{fy-24}" width="920" height="1" fill="{RULE}" class="draw" style="animation-delay:.8s"/>')
+        b.append(f'<text x="40" y="{fy}" class="mono fade" font-size="11" letter-spacing="1.5" fill="{MUTE}" style="animation-delay:.9s"><tspan class="mono" fill="{SIGNAL}">ALSO ON THE BENCH  —  </tspan>{esc(footnote)}</text>')
     css = ENTRANCE_CSS + ".nudge{animation:nudge 2.4s cubic-bezier(.6,0,.2,1) infinite}@keyframes nudge{0%,55%,100%{transform:none}70%{transform:translate(7px,-7px)}}"
     save(f"{OUT}/{fname}", svg(W, H, "".join(b), css))
 
@@ -312,7 +316,8 @@ def build_static():
          ["ASP.NET CORE", "SQLITE", "OCR"], section=True)
     work("work-grindset.svg", "02", "GrindSet",
          ["A multi-tenant, role-based ERP: SuperAdmin, Company,", "PM and Employee — approval workflows, projects, tasks", "and finance, all behind JWT. Three tiers, done properly."],
-         [".NET API", "REACT", "TAILWIND", "JWT"])
+         [".NET API", "REACT", "TAILWIND", "JWT"],
+     footnote="BERT QA ON SQUAD  ·  YOLO FINE-TUNING  ·  IMDB SENTIMENT  ·  HEART-DISEASE API (FASTAPI + DOCKER)")
     toolkit()
     contact_label()
     link("link-linkedin.svg", "LinkedIn", "ELSEWHERE — /IN/SHAHRIAR-MAHIR")
